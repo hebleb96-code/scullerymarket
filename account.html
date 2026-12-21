@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:," />
+  <title>Join Scullery Market — Founding Access · Las Vegas</title>
+  <meta name="description" content="Create a free Scullery Market founding account for early access when our Las Vegas kitchen opens. No password or payment needed." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="store.css" />
+  <link rel="stylesheet" href="account.css" />
+</head>
+<body class="acct-body">
+  <div class="app acct-app" id="app">
+    <header class="acct-header">
+      <a class="h-icon" href="index.html" aria-label="Back to Scullery Market">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>
+      </a>
+      <span class="acct-header-title">Scullery Market</span>
+      <span class="acct-header-right" id="header-right">Founding Access</span>
+    </header>
+
+    <!-- ============ Sign up view ============ -->
+    <main class="acct-main" id="view-signup" hidden>
+      <div class="acct-hero">
+        <div class="acct-badge" aria-hidden="true">
+          <span class="emblem-top">Las Vegas</span>
+          <span class="emblem-main">Scullery</span>
+          <span class="emblem-bottom">Market</span>
+        </div>
+        <h1 id="signup-title">Join Scullery Market</h1>
+        <p class="acct-sub">Get early access when our Las Vegas kitchen opens, plus $0 delivery on your first weekly pack.</p>
+      </div>
+
+      <form class="acct-form" id="signup-form" novalidate>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Alex Rivera" required />
+          <p class="field-error" id="err-name" hidden>Please enter your name.</p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email address</label>
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@email.com" required />
+          <p class="field-error" id="err-email" hidden>Please enter a valid email address.</p>
+        </div>
+        <div class="field">
+          <label for="f-zip">Las Vegas ZIP code <span class="opt">(optional)</span></label>
+          <input id="f-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="89117" />
+          <p class="field-error" id="err-zip" hidden>Please enter a 5-digit ZIP code.</p>
+        </div>
+
+        <fieldset class="field lane-field">
+          <legend>Preferred meal lane</legend>
+          <div class="lane-pills" role="radiogroup" aria-label="Preferred meal lane">
+            <label class="lane-pill"><input type="radio" name="lane" value="Comfort" /><span>Comfort</span></label>
+            <label class="lane-pill"><input type="radio" name="lane" value="Biohacking" /><span>Biohacking</span></label>
+            <label class="lane-pill"><input type="radio" name="lane" value="Luxury" /><span>Luxury</span></label>
+            <label class="lane-pill"><input type="radio" name="lane" value="Mix of All" checked /><span>Mix of All</span></label>
+          </div>
+        </fieldset>
+
+        <label class="check-row">
+          <input type="checkbox" id="f-optin" name="marketingOptIn" checked />
+          <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="check-text">Email me first-drop dates and founding pack drops</span>
+        </label>
+
+        <button class="btn-reserve acct-submit" type="submit" id="signup-submit">Create Free Account</button>
+        <button class="acct-cancel-edit" type="button" id="cancel-edit" hidden>Cancel</button>
+        <p class="acct-trust">Pre-launch founding account · No password or payment needed yet.</p>
+      </form>
+    </main>
+
+    <!-- ============ Signed-in account view ============ -->
+    <main class="acct-main acct-view" id="view-account" hidden>
+      <section class="member-card" aria-labelledby="member-name">
+        <div class="member-top">
+          <div class="member-avatar" id="member-avatar" aria-hidden="true">AR</div>
+          <div class="member-id">
+            <h1 id="member-name">Alex Rivera</h1>
+            <p class="member-email" id="member-email"></p>
+            <p class="member-zip" id="member-zip"></p>
+          </div>
+        </div>
+        <div class="member-badge-row">
+          <span class="member-badge"><span class="member-badge-dot" aria-hidden="true"></span>Founding Member · Las Vegas</span>
+        </div>
+        <div class="perk-row">
+          <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg></span>
+          <span>$0 delivery fee on first pack</span>
+        </div>
+      </section>
+
+      <section class="acct-section" aria-labelledby="prefs-title">
+        <h2 id="prefs-title">Your Saved Preferences</h2>
+        <p class="acct-label">Preferred meal lane <span class="acct-hint">Tap to change</span></p>
+        <div class="lane-pills" id="pref-lanes" role="radiogroup" aria-label="Preferred meal lane"></div>
+        <div class="pref-row">
+          <span>Email updates</span>
+          <span class="pref-status" id="pref-updates"></span>
+        </div>
+      </section>
+
+      <section class="acct-section" aria-labelledby="bag-title">
+        <div class="acct-section-head">
+          <h2 id="bag-title">Your Saved Bag from Scullery Market</h2>
+          <span class="bag-count" id="bag-count"></span>
+        </div>
+        <div id="bag-body"></div>
+      </section>
+
+      <nav class="acct-links" aria-label="Account links">
+        <a class="acct-link" href="index.html"><span>Browse Storefront</span><span class="chev" aria-hidden="true">›</span></a>
+        <a class="acct-link" href="questionnaire.html"><span>Vote on the Menu</span><span class="chev" aria-hidden="true">›</span></a>
+        <button class="acct-link" type="button" id="edit-details"><span>Edit Account Details</span><span class="chev" aria-hidden="true">›</span></button>
+        <button class="acct-link acct-link-signout" type="button" id="sign-out"><span>Sign Out</span><span class="chev" aria-hidden="true">›</span></button>
+      </nav>
+
+      <p class="acct-foot-note">Pre-launch preview · Founding accounts are saved on this device until launch.</p>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="signup.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

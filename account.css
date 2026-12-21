@@ -1,0 +1,115 @@
+/* Scullery Market — Sign Up / Account page (shares store.css tokens) */
+.acct-body { color: var(--ink); }
+.acct-app { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+
+/* slim header */
+.acct-header { position: sticky; top: 0; z-index: 40; height: var(--header-h); display: flex; align-items: center; padding: 0 8px; background: #fff; border-bottom: 1px solid var(--line); }
+.acct-header .h-icon { flex: none; }
+.acct-header-title { flex: 1; text-align: center; font-weight: 700; font-size: 16px; }
+.acct-header-right { flex: none; min-width: 40px; padding-right: 8px; text-align: right; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+.acct-main { padding: 0 16px; }
+
+/* sign-up hero */
+.acct-hero { text-align: center; padding: 20px 8px 4px; }
+.acct-badge { position: relative; width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%; background: var(--forest); box-shadow: 0 0 0 3px #fff, 0 1px 6px rgba(0,0,0,0.18); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.acct-badge span { position: relative; color: #F3ECDC; }
+.acct-badge .emblem-top, .acct-badge .emblem-bottom { font-size: 7px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; }
+.acct-badge .emblem-main { font-family: var(--serif); font-size: 18px; font-weight: 600; line-height: 1.05; margin: 1px 0; }
+.acct-hero h1 { margin: 0 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+.acct-sub { margin: 0 auto; max-width: 330px; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+
+/* form */
+.acct-form { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.field label, .field legend { padding: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.field .opt { font-weight: 500; color: var(--muted); }
+.field input[type="text"], .field input[type="email"] { width: 100%; height: 50px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); padding: 0 14px; font-size: 16px; color: var(--ink); outline: none; transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+.field input::placeholder { color: #9a9a9a; }
+.field input:focus { background: #fff; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.field input.is-invalid { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); background: #fff; }
+.field-error { margin: 0; font-size: 13px; color: var(--red); }
+#f-zip { font-variant-numeric: tabular-nums; }
+
+.lane-field legend { margin-bottom: 8px; }
+.lane-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.lane-pill { position: relative; display: inline-flex; }
+.lane-pill input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.lane-pill span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid transparent; font-size: 14.5px; font-weight: 600; color: var(--ink); cursor: pointer; transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out); }
+.lane-pill input:checked + span { background: var(--ink); color: #fff; }
+.lane-pill input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .lane-pill:active span { transform: scale(0.96); } }
+
+.check-row { position: relative; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 2px 0; }
+.check-row input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; }
+.check-box { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #c9c9c9; background: #fff; display: grid; place-items: center; transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out); }
+.check-box svg { opacity: 0; transform: scale(0.7); transition: opacity 120ms var(--ease-out), transform 140ms var(--ease-out); }
+.check-row input:checked + .check-box { background: var(--ink); border-color: var(--ink); }
+.check-row input:checked + .check-box svg { opacity: 1; transform: scale(1); }
+.check-row input:focus-visible + .check-box { outline: 2px solid var(--ink); outline-offset: 2px; }
+.check-text { font-size: 14.5px; line-height: 1.4; color: var(--ink); padding-top: 1px; }
+
+.acct-submit { margin-top: 4px; transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out); }
+.acct-submit[aria-busy="true"] { opacity: 0.75; }
+.acct-cancel-edit { display: block; width: 100%; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 700; padding: 13px 16px; cursor: pointer; margin-top: -6px; }
+.acct-trust { margin: -6px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+/* signed-in view */
+.acct-view { padding-top: 16px; }
+.member-card { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fff; }
+.member-top { display: flex; align-items: center; gap: 14px; }
+.member-avatar { flex: none; width: 60px; height: 60px; border-radius: 50%; background: var(--forest); color: #F3ECDC; display: grid; place-items: center; font-size: 21px; font-weight: 700; letter-spacing: 0.02em; }
+.member-id { min-width: 0; }
+.member-id h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-email { margin: 2px 0 0; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-zip { margin: 1px 0 0; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.member-badge-row { margin-top: 14px; }
+.member-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 999px; background: #EEF3EF; color: var(--forest); font-size: 13px; font-weight: 700; }
+.member-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--forest); }
+.perk-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; }
+.perk-icon { color: var(--red); display: grid; place-items: center; }
+
+.acct-section { margin-top: 24px; }
+.acct-section h2, .acct-section-head h2 { margin: 0 0 12px; font-size: 18px; font-weight: 700; letter-spacing: -0.012em; text-wrap: balance; }
+.acct-section-head h2 { max-width: 290px; }
+.acct-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bag-count { font-size: 13.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.acct-label { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; display: flex; justify-content: space-between; }
+.acct-hint { font-weight: 500; color: var(--muted); }
+.pref-row { margin-top: 14px; padding: 14px 0 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-size: 14.5px; }
+.pref-status { font-weight: 600; color: var(--forest); }
+.pref-status.is-off { color: var(--muted); }
+
+.bag-list { list-style: none; margin: 0; padding: 0; }
+.bag-line { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bag-line:first-child { padding-top: 2px; }
+.bag-qty { flex: none; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; background: var(--surface); display: grid; place-items: center; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bag-img { flex: none; width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--surface); box-shadow: var(--hairline-ring); }
+.bag-info { flex: 1; min-width: 0; }
+.bag-name { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.bag-opts { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); }
+.bag-price { flex: none; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bag-subtotal { display: flex; justify-content: space-between; padding: 12px 0 14px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bag-empty { padding: 18px 16px; border-radius: 12px; background: var(--surface); text-align: center; }
+.bag-empty p { margin: 0 0 12px; font-size: 14.5px; color: var(--muted); }
+.bag-empty .btn-ghost { margin: 0; }
+.btn-bag { display: block; width: 100%; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; padding: 14px 16px; text-align: center; text-decoration: none; cursor: pointer; transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out); }
+
+/* account rows (DoorDash-style list) */
+.acct-links { margin: 28px -16px 0; border-top: 8px solid var(--surface); }
+.acct-link { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 15.5px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; transition: background-color 120ms var(--ease-out); }
+.acct-link .chev { color: #a0a0a0; font-size: 22px; line-height: 1; font-weight: 400; }
+.acct-link:active { background: #f6f6f6; }
+.acct-link-signout span:first-child { color: var(--red); }
+.acct-foot-note { margin: 16px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .acct-view:not([hidden]) { animation: acct-in 260ms var(--ease-out) both; }
+  @keyframes acct-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .btn-bag:active, .acct-cancel-edit:active { transform: scale(0.97); }
+}
+@media (hover: hover) and (pointer: fine) { .acct-link:hover { background: #fafafa; } }
+
+/* lane pills: even 2x2 grid on the sign-up form */
+.lane-field .lane-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lane-field .lane-pill span { width: 100%; justify-content: center; }

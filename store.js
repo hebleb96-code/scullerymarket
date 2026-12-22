@@ -168,7 +168,7 @@
   var byId = {};
   ITEMS.forEach(function (i) { byId[i.id] = i; });
 
-  var state = { cart: [], mode: "delivery", query: "" };
+  var state = { cart: [], query: "" };
   try { var saved = JSON.parse(localStorage.getItem("scullery-store-cart") || "[]"); if (Array.isArray(saved)) state.cart = saved.filter(function (l) { return byId[l.id]; }); } catch (e) {}
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -346,7 +346,7 @@
   function renderCart() {
     var body = $("#cart-body"), foot = $("#cart-foot");
     renderCartBar();
-    $("#cart-mode").textContent = (state.mode === "delivery" ? "Delivery" : "Pickup") + " · Las Vegas, NV · Launching soon";
+    $("#cart-mode").textContent = "Delivery · Las Vegas, NV · Launching soon";
     if (!state.cart.length) {
       body.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.2 14h9.5c.8 0 1.4-.4 1.8-1.1L22 6H6.2l-.9-2H1v2h3l3.6 7.6-1.4 2.4C5.5 17.4 6.5 19 8 19h12v-2H8l1.1-2-.9-1z"/></svg></div><p class="cart-empty-title">Your bag is empty</p><p>Add packs, bowls, drinks or pantry items to build your launch order vote.</p></div>';
       foot.innerHTML = '<button class="btn-reserve" type="button" disabled>Reserve on Waitlist (Free Preview)</button><p class="cart-fine">Pre-launch preview · nothing is charged</p>' + cartAccountHtml();
@@ -362,11 +362,9 @@
       "</li>";
     }).join("") + "</ul>";
     var sub = subtotal();
-    var feeLabel = state.mode === "delivery" ? "Delivery fee" : "Pickup fee";
-    var feeVal = state.mode === "delivery" ? '<s>$4.99</s> $0.00' : "$0.00";
     foot.innerHTML =
       '<div class="cart-row"><span>Subtotal</span><span>' + money(sub) + "</span></div>" +
-      '<div class="cart-row muted"><span>' + feeLabel + '</span><span class="fee-val">' + feeVal + "</span></div>" +
+      '<div class="cart-row muted"><span>Delivery fee</span><span class="fee-val"><s>$4.99</s> $0.00</span></div>' +
       '<div class="cart-row total"><span>Estimated total</span><span>' + money(sub) + "</span></div>" +
       '<button class="btn-reserve" type="button" id="reserve-open">Reserve on Waitlist (Free Preview)</button>' +
       '<p class="cart-fine">Pre-launch preview · nothing is charged</p>' + cartAccountHtml();
@@ -533,7 +531,7 @@
       '<h2 id="reserve-title">Reserve on the Scullery Market waitlist</h2>' +
       '<p class="reserve-lead">Save this order as your vote. We\'ll reach out when ordering opens in Las Vegas. No payment, nothing is charged.</p>' +
       '<ul class="reserve-lines">' + rows + '</ul>' +
-      '<div class="reserve-total"><span>Estimated total (' + (state.mode === "delivery" ? "Delivery" : "Pickup") + ')</span><span>' + money(subtotal()) + "</span></div>" +
+      '<div class="reserve-total"><span>Estimated total (Delivery)</span><span>' + money(subtotal()) + "</span></div>" +
       '<form id="reserve-form" novalidate>' +
         '<label>Email<input type="email" name="email" placeholder="you@email.com" required /></label>' +
         '<label>ZIP code<input type="text" name="zip" inputmode="numeric" maxlength="5" placeholder="89101" required /></label>' +
@@ -553,10 +551,10 @@
     var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && /^\d{5}$/.test(zip);
     $("#reserve-error").hidden = ok;
     if (!ok) return;
-    var vote = { email: email, zip: zip, mode: state.mode, items: state.cart, subtotal: subtotal(), at: new Date().toISOString() };
+    var vote = { email: email, zip: zip, mode: "delivery", items: state.cart, subtotal: subtotal(), at: new Date().toISOString() };
     if (window.ScullerySignup) {
       var mem = window.ScullerySignup.upsertMember({ email: email, zip: zip, source: "cart-waitlist" });
-      window.ScullerySignup.sendMember(mem, { orderVote: { mode: state.mode, items: state.cart, subtotal: subtotal() } });
+      window.ScullerySignup.sendMember(mem, { orderVote: { mode: "delivery", items: state.cart, subtotal: subtotal() } });
       renderDeals(); renderCart();
     }
     try { var all = JSON.parse(localStorage.getItem("scullery-order-votes") || "[]"); all.push(vote); localStorage.setItem("scullery-order-votes", JSON.stringify(all)); } catch (e) {}
@@ -571,15 +569,6 @@
   /* ---------- toast ---------- */
   var toastT;
   function toast(msg) { var t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 1800); }
-
-  /* ---------- mode ---------- */
-  function setMode(mode) {
-    state.mode = mode;
-    $$(".mode-btn").forEach(function (b) { var on = b.getAttribute("data-mode") === mode; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
-    if (mode === "delivery") { $("#fee-title").textContent = "$0 delivery fee, first pack"; $("#time-title").textContent = "Launching soon"; $("#time-sub").textContent = "Las Vegas delivery"; }
-    else { $("#fee-title").textContent = "Free pickup at launch"; $("#time-title").textContent = "Launching soon"; $("#time-sub").textContent = "Pickup window TBA"; }
-    renderCart();
-  }
 
   /* ---------- search ---------- */
   function openSearch() {
@@ -692,8 +681,6 @@
       scrollToCat(cat.getAttribute("data-cat"));
       return;
     }
-    var mode = t.closest(".mode-btn");
-    if (mode) { setMode(mode.getAttribute("data-mode")); return; }
     if (t.closest("[data-search-open]")) { openSearch(); return; }
     if (t.closest("#search-cancel")) { closeSearch(); return; }
     if (t.closest("#cover-back") || t.closest("#hdr-back")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }

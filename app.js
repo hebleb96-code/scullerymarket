@@ -17,7 +17,7 @@
 
   // White-studio photo per item. null = photo not yet produced in the studio set.
   var PHOTO = {
-    "pack-comfort": "weekly-pack-card", "pack-biohacker": "weekly-pack-card", "pack-luxury": "weekly-pack-card", "pack-build": "weekly-pack-card",
+    "pack-comfort": "steak-chimichurri", "pack-biohacker": "omega-brain", "pack-luxury": "premium-steak", "pack-build": "citrus-salmon",
     "steak-chimichurri": "steak-chimichurri", "citrus-salmon": "citrus-salmon", "bison-meatball": "bison-meatball",
     "chicken-harvest": "chicken-harvest", "turkey-meatloaf": "turkey-meatloaf",
     "blueberry-honey": "yogurt-crunch", "apple-oats": "overnight-oats", "sweet-potato-egg": "sweet-potato-egg",
@@ -85,9 +85,39 @@
     return (t ? '<span class="temp">' + t + '</span> · ' : "") + esc(premiumize(it.desc));
   }
 
+  function qtyOf(id) {
+    return cart.reduce(function (a, l) { return a + (l.id === id ? l.qty : 0); }, 0);
+  }
+
+  function actionHtml(it) {
+    var q = qtyOf(it.id);
+    var label = esc(displayName(it));
+    if (it.kind === "build") {
+      if (q > 0) {
+        return '<span class="qty-pill"><button type="button" data-dec="' + it.id + '" aria-label="Remove one ' + label + '">−</button><span>' + q + '</span><button type="button" data-quick="' + it.id + '" aria-label="Choose bowls for ' + label + '">+</button></span>';
+      }
+      return '<button class="add-btn" type="button" data-quick="' + it.id + '" aria-label="Choose bowls for ' + label + '">' + PLUS + '</button>';
+    }
+    if (q > 0) {
+      return '<span class="qty-pill"><button type="button" data-dec="' + it.id + '" aria-label="Remove one ' + label + '">−</button><span>' + q + '</span><button type="button" data-inc="' + it.id + '" aria-label="Add one ' + label + '">+</button></span>';
+    }
+    return '<button class="add-btn" type="button" data-quick="' + it.id + '" aria-label="Add ' + label + '">' + PLUS + '</button>';
+  }
+
+  function syncCardActions() {
+    document.querySelectorAll(".card[data-id], .feat[data-id]").forEach(function (card) {
+      var it = byId[card.getAttribute("data-id")];
+      var photo = card.querySelector(".card-photo, .feat-photo");
+      if (!it || !photo) return;
+      var old = photo.querySelector(".add-btn, .qty-pill");
+      if (old) old.remove();
+      photo.insertAdjacentHTML("beforeend", actionHtml(it));
+    });
+  }
+
   function cardHtml(it) {
     return '<article class="card" data-id="' + it.id + '" tabindex="0" role="button" aria-label="' + esc(displayName(it)) + '">' +
-      '<div class="card-photo">' + photoHtml(it) + '<button class="add-btn" type="button" data-quick="' + it.id + '" aria-label="Add ' + esc(displayName(it)) + '">' + PLUS + '</button></div>' +
+      '<div class="card-photo">' + photoHtml(it) + actionHtml(it) + '</div>' +
       '<h3>' + esc(displayName(it)) + '</h3>' +
       '<p class="desc">' + cardDesc(it) + '</p>' +
       '<p class="price">' + money(it.price) + '</p>' +
@@ -96,7 +126,7 @@
 
   function featHtml(it) {
     return '<article class="feat" data-id="' + it.id + '" tabindex="0" role="button" aria-label="' + esc(displayName(it)) + '">' +
-      '<div class="feat-photo">' + photoHtml(it) + '<button class="add-btn" type="button" data-quick="' + it.id + '" aria-label="Add ' + esc(displayName(it)) + '">' + PLUS + '</button></div>' +
+      '<div class="feat-photo">' + photoHtml(it) + actionHtml(it) + '</div>' +
       '<h3>' + esc(displayName(it)) + '</h3>' +
       '<p class="price">' + money(it.price) + '</p>' +
       '</article>';
@@ -155,12 +185,38 @@
   }
 
   // ---------- Cart ----------
-  var cart = []; // {id, qty}
+  var cart = []; // {key, id, qty, picks?}
+  var lineSeq = 1;
   function cartCount() { return cart.reduce(function (a, l) { return a + l.qty; }, 0); }
   function cartTotal() { return cart.reduce(function (a, l) { return a + l.qty * byId[l.id].price; }, 0); }
-  function addToCart(id, qty) {
-    var line = cart.filter(function (l) { return l.id === id; })[0];
-    if (line) line.qty += qty; else cart.push({ id: id, qty: qty });
+  function pickSummary(picks) {
+    if (!picks) return "";
+    return Object.keys(picks).map(function (id) {
+      var n = picks[id];
+      return (n > 1 ? n + "× " : "") + displayName(byId[id]);
+    }).join(", ");
+  }
+  function addToCart(id, qty, picks) {
+    if (picks) {
+      cart.push({ key: "L" + lineSeq++, id: id, qty: qty, picks: picks });
+    } else {
+      var line = null;
+      cart.forEach(function (l) { if (!line && l.id === id && !l.picks) line = l; });
+      if (line) line.qty += qty; else cart.push({ key: "L" + lineSeq++, id: id, qty: qty });
+    }
+    renderCart();
+  }
+  function changeLine(key, delta) {
+    cart.forEach(function (l) { if (l.key === key) l.qty += delta; });
+    cart = cart.filter(function (l) { return l.qty > 0; });
+    renderCart();
+  }
+  function changeId(id, delta) {
+    var target = null;
+    cart.forEach(function (l) { if (l.id === id) target = l; });
+    if (!target) return;
+    target.qty += delta;
+    cart = cart.filter(function (l) { return l.qty > 0; });
     renderCart();
   }
   function renderCart() {
@@ -170,15 +226,18 @@
     var lines = cart.length ? cart.map(function (l) {
       var it = byId[l.id];
       var src = photoSrc(it);
+      var picks = pickSummary(l.picks);
       return '<div class="line">' + (src ? '<img src="' + src + '" alt="" />' : '<div class="line-nophoto"></div>') +
         '<div><div class="line-name">' + esc(displayName(it)) + '</div><div class="line-meta">' + money(it.price) + ' each</div>' +
-        '<div class="line-qty"><button type="button" data-dec="' + it.id + '" aria-label="Remove one">−</button><span>' + l.qty + '</span><button type="button" data-inc="' + it.id + '" aria-label="Add one">+</button></div></div>' +
+        (picks ? '<div class="line-picks">' + esc(picks) + '</div>' : "") +
+        '<div class="line-qty"><button type="button" data-dec-key="' + l.key + '" aria-label="Remove one">−</button><span>' + l.qty + '</span><button type="button" data-inc-key="' + l.key + '" aria-label="Add one">+</button></div></div>' +
         '<div class="line-price">' + money(it.price * l.qty) + '</div></div>';
     }).join("") : '<p class="cart-empty">Your order is empty. Add items from the menu to preview an order.</p>';
     document.querySelectorAll("[data-cart-lines]").forEach(function (el) { el.innerHTML = lines; });
     document.querySelectorAll("[data-cart-totals]").forEach(function (el) { el.innerHTML = '<span>Subtotal</span><span>' + money(cartTotal()) + '</span>'; });
     var bar = document.getElementById("m-order-bar");
     bar.hidden = n === 0;
+    syncCardActions();
   }
 
   // ---------- Drawer ----------
@@ -190,16 +249,52 @@
   function closeDrawer() { drawer.hidden = true; syncBackdrop(); }
 
   // ---------- Modal ----------
-  var modalItem = null, modalQty = 1;
+  var modalItem = null, modalQty = 1, modalPicks = {};
+  function pickTotal() {
+    return Object.keys(modalPicks).reduce(function (a, k) { return a + modalPicks[k]; }, 0);
+  }
+  function mealForName(name) {
+    var want = premiumize(name).toLowerCase();
+    var found = null;
+    ITEMS.forEach(function (it) {
+      if (!found && (displayName(it).toLowerCase() === want || it.name.toLowerCase() === String(name).toLowerCase())) found = it;
+    });
+    return found;
+  }
+  function pickListHtml() {
+    var n = pickTotal();
+    var bowls = ITEMS.filter(function (it) { return it.kind === "meal"; });
+    return '<div class="pick-block"><div class="pick-head"><h3>Pick your 5 bowls</h3><span class="pick-count' + (n === 5 ? " done" : "") + '">' + n + ' of 5 selected</span></div>' +
+      bowls.map(function (b) {
+        var c = modalPicks[b.id] || 0;
+        var src = photoSrc(b);
+        return '<div class="pick-row' + (c ? " is-picked" : "") + '">' +
+          (src ? '<img src="' + src + '" alt="" />' : '<div class="line-nophoto"></div>') +
+          '<span class="pick-name">' + esc(displayName(b)) + '</span>' +
+          '<span class="stepper stepper-sm"><button type="button" data-pick="' + b.id + '" data-d="-1" aria-label="Remove ' + esc(displayName(b)) + '">−</button><span>' + c + '</span><button type="button" data-pick="' + b.id + '" data-d="1" aria-label="Add ' + esc(displayName(b)) + '">+</button></span></div>';
+      }).join("") + '</div>';
+  }
+  function refreshPickUi() {
+    var block = modal.querySelector(".pick-block");
+    if (!block) return;
+    var scroll = modal.querySelector(".modal-scroll");
+    var top = scroll.scrollTop;
+    block.outerHTML = pickListHtml();
+    scroll.scrollTop = top;
+    updateModalBar();
+  }
   function openModal(id) {
     var it = byId[id];
     if (!it) return;
-    modalItem = it; modalQty = 1;
+    modalItem = it; modalQty = 1; modalPicks = {};
     var t = tempLabel(it.id);
     var cues = [];
     if (t) cues.push('<li class="temp-cue">' + t + '</li>');
-    if (it.kind === "meal" || it.kind === "breakfast" || it.kind === "snack" || it.kind === "pack") {
-      cues.push("<li>Eaten all " + (t ? (TEMP[it.id][0] === "HOT" ? "hot" : "cold") : "together") + ", never mixed</li>".replace("Eaten all together, never mixed", "Packed meal-prep style"));
+    if (it.kind === "meal" || it.kind === "breakfast" || it.kind === "snack") {
+      cues.push("<li>Eaten all " + (t ? (TEMP[it.id][0] === "HOT" ? "hot" : "cold") : "together") + ", never mixed</li>");
+      cues.push("<li>Cooked and enjoy-by dates on the label</li>");
+    } else if (it.kind === "pack" || it.kind === "build") {
+      cues.push("<li>Packed meal-prep style</li>");
       cues.push("<li>Cooked and enjoy-by dates on the label</li>");
     }
     if (it.kind === "meal") cues.push("<li>Dressings, sauces and oils included</li>");
@@ -208,10 +303,16 @@
       '<p class="modal-desc">' + esc(premiumize(it.long || it.desc)) + '</p>' +
       (cues.length ? '<ul class="modal-cues">' + cues.join("") + '</ul>' : "") +
       '<div class="modal-photo">' + photoHtml(it) + '</div>' +
-      '<p class="modal-price">' + money(it.price) + (it.kind === "pack" && /5 Meals/.test(it.name) ? ' <span style="color:#5E5E5E;font-weight:400">per 5 meals</span>' : "") + '</p>';
+      '<p class="modal-price">' + money(it.price) + ((it.kind === "pack" || it.kind === "build") && /5 Meals/.test(it.name) ? ' <span style="color:#5E5E5E;font-weight:400">per 5 meals</span>' : "") + '</p>';
     if (it.meals && it.meals.length) {
-      body += '<ul class="modal-list">' + it.meals.map(function (m) { return "<li>" + esc(premiumize(m)) + "</li>"; }).join("") + '</ul>';
+      body += '<p class="modal-included">Included meals</p><ul class="modal-list">' + it.meals.map(function (m) {
+        var meal = mealForName(m);
+        var label = esc(premiumize(m));
+        if (meal) return '<li><button type="button" class="modal-meal" data-id="' + meal.id + '">' + label + '</button></li>';
+        return "<li>" + label + "</li>";
+      }).join("") + '</ul>';
     }
+    if (it.kind === "build") body += pickListHtml();
     if (CAVIAR_OK[it.id]) {
       body += '<div class="opt-block"><h3>Add-ons</h3><p class="opt-sub">Caviar is the only add-on. Price to be confirmed before launch.</p>' +
         '<label class="opt"><input type="checkbox" disabled /> <span>Caviar</span></label></div>';
@@ -225,29 +326,53 @@
   }
   function updateModalBar() {
     document.getElementById("qty-val").textContent = modalQty;
-    document.getElementById("modal-add").textContent = "Add to order — " + money(modalItem.price * modalQty);
+    var btn = document.getElementById("modal-add");
+    if (modalItem && modalItem.kind === "build" && pickTotal() !== 5) {
+      var left = 5 - pickTotal();
+      btn.disabled = true;
+      btn.textContent = left === 5 ? "Pick 5 bowls to continue" : ("Pick " + left + " more bowl" + (left === 1 ? "" : "s"));
+    } else {
+      btn.disabled = false;
+      btn.textContent = "Add to order — " + money(modalItem.price * modalQty);
+    }
   }
   function closeModal() { modal.hidden = true; syncBackdrop(); }
 
   // ---------- Events ----------
   document.addEventListener("click", function (e) {
+    var pick = e.target.closest("[data-pick]");
+    if (pick) {
+      var pid = pick.getAttribute("data-pick");
+      var delta = Number(pick.getAttribute("data-d"));
+      var cur = modalPicks[pid] || 0;
+      if (delta > 0 && pickTotal() >= 5) return;
+      var next = cur + delta;
+      if (next <= 0) delete modalPicks[pid];
+      else modalPicks[pid] = next;
+      refreshPickUi();
+      return;
+    }
     var quick = e.target.closest("[data-quick]");
-    if (quick) { e.stopPropagation(); addToCart(quick.getAttribute("data-quick"), 1); return; }
+    if (quick) {
+      var qid = quick.getAttribute("data-quick");
+      if (byId[qid] && byId[qid].kind === "build") openModal(qid);
+      else addToCart(qid, 1);
+      return;
+    }
+    var inc = e.target.closest("[data-inc]");
+    if (inc) { addToCart(inc.getAttribute("data-inc"), 1); return; }
+    var dec = e.target.closest("[data-dec]");
+    if (dec) { changeId(dec.getAttribute("data-dec"), -1); return; }
+    var incKey = e.target.closest("[data-inc-key]");
+    if (incKey) { changeLine(incKey.getAttribute("data-inc-key"), 1); return; }
+    var decKey = e.target.closest("[data-dec-key]");
+    if (decKey) { changeLine(decKey.getAttribute("data-dec-key"), -1); return; }
     var card = e.target.closest("[data-id]");
     if (card) { openModal(card.getAttribute("data-id")); return; }
     if (e.target.closest("[data-open-cart]")) { openDrawer(); return; }
     if (e.target.closest("[data-close-cart]")) { closeDrawer(); return; }
     if (e.target.closest("[data-close-modal]")) { closeModal(); return; }
     if (e.target === backdrop) { closeDrawer(); closeModal(); return; }
-    var inc = e.target.closest("[data-inc]");
-    if (inc) { addToCart(inc.getAttribute("data-inc"), 1); return; }
-    var dec = e.target.closest("[data-dec]");
-    if (dec) {
-      var id = dec.getAttribute("data-dec");
-      cart.forEach(function (l) { if (l.id === id) l.qty -= 1; });
-      cart = cart.filter(function (l) { return l.qty > 0; });
-      renderCart(); return;
-    }
     var car = e.target.closest("[data-car]");
     if (car) {
       var c = document.getElementById("carousel");
@@ -257,7 +382,9 @@
     var nav = e.target.closest("[data-sec]");
     if (nav) {
       e.preventDefault();
-      var target = document.getElementById("sec-" + nav.getAttribute("data-sec"));
+      var sec = nav.getAttribute("data-sec");
+      document.querySelectorAll("[data-sec]").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-sec") === sec); });
+      var target = document.getElementById("sec-" + sec);
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
@@ -267,7 +394,18 @@
   });
   document.getElementById("qty-minus").addEventListener("click", function () { if (modalQty > 1) modalQty--; updateModalBar(); });
   document.getElementById("qty-plus").addEventListener("click", function () { modalQty++; updateModalBar(); });
-  document.getElementById("modal-add").addEventListener("click", function () { addToCart(modalItem.id, modalQty); closeModal(); });
+  document.getElementById("modal-add").addEventListener("click", function () {
+    if (!modalItem) return;
+    if (modalItem.kind === "build") {
+      if (pickTotal() !== 5) return;
+      var picks = {};
+      Object.keys(modalPicks).forEach(function (k) { picks[k] = modalPicks[k]; });
+      addToCart(modalItem.id, modalQty, picks);
+    } else {
+      addToCart(modalItem.id, modalQty);
+    }
+    closeModal();
+  });
   document.getElementById("menu-search").addEventListener("input", function (e) { render(e.target.value); });
 
   // Scroll spy

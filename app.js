@@ -430,4 +430,10 @@
   renderCart();
 
   if (params.get("item")) openModal(params.get("item"));
+
+  var heroVideo = document.querySelector(".banner video");
+  if (heroVideo && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    heroVideo.pause();
+    heroVideo.removeAttribute("autoplay");
+  }
 })();
